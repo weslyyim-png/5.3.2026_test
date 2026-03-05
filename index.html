@@ -1,0 +1,220 @@
+import React, { useState } from 'react';
+import { CheckCircle2, XCircle, RotateCcw, Award } from 'lucide-react';
+
+export default function App() {
+  const [answers, setAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [score, setScore] = useState(0);
+
+  const questions = [
+    { id: 1, type: 'calc', text: '12 + 8 × 5 = ?', answer: '52', step: '12 + 40 = 52' },
+    { id: 2, type: 'calc', text: '(35 - 15) ÷ 4 = ?', answer: '5', step: '20 ÷ 4 = 5' },
+    { id: 3, type: 'calc', text: '50 - 24 ÷ 6 × 3 = ?', answer: '38', step: '50 - 4 × 3 = 50 - 12 = 38' },
+    { id: 4, type: 'calc', text: '(42 + 18) ÷ (5 × 2) = ?', answer: '6', step: '60 ÷ 10 = 6' },
+    { id: 5, type: 'calc', text: '120 - 5 × 14 + 25 = ?', answer: '75', step: '120 - 70 + 25 = 50 + 25 = 75' },
+    { 
+      id: 6, 
+      type: 'word', 
+      text: '水果店裡，每個蘋果售 8 元。媽媽買了 4 個蘋果和一個售 35 元的西瓜，她一共要付多少元？', 
+      answer: '67', 
+      unit: '元',
+      step: '8 × 4 + 35 = 32 + 35 = 67' 
+    },
+    { 
+      id: 7, 
+      type: 'word', 
+      text: '一盒朱古力有 48 粒。小明給了弟弟 12 粒後，把剩下的朱古力平均分給 4 位好朋友。每位好朋友可分得朱古力多少粒？', 
+      answer: '9', 
+      unit: '粒',
+      step: '(48 - 12) ÷ 4 = 36 ÷ 4 = 9' 
+    },
+    { 
+      id: 8, 
+      type: 'word', 
+      text: '圖書館有 5 個書架，每個書架放了 45 本圖書。今天有 30 本圖書被借出，圖書館現在還剩下圖書多少本？', 
+      answer: '195', 
+      unit: '本',
+      step: '45 × 5 - 30 = 225 - 30 = 195' 
+    },
+    { 
+      id: 9, 
+      type: 'word', 
+      text: '麵包師傅焗製了 120 塊曲奇餅，他把它們每 6 塊包裝成一袋。後來他又額外製作了 15 袋，現在一共有多少袋曲奇餅？', 
+      answer: '35', 
+      unit: '袋',
+      step: '120 ÷ 6 + 15 = 20 + 15 = 35' 
+    },
+    { 
+      id: 10, 
+      type: 'word', 
+      text: '文具店裡，一本筆記簿售 12 元，一枝原子筆售 8 元。李老師買了 5 本筆記簿和 5 枝原子筆，她一共要付多少元？', 
+      answer: '100', 
+      unit: '元',
+      step: '(12 + 8) × 5 = 20 × 5 = 100' 
+    }
+  ];
+
+  const handleInputChange = (id, value) => {
+    // 只允許輸入數字
+    if (/^\d*$/.test(value)) {
+      setAnswers(prev => ({ ...prev, [id]: value }));
+    }
+  };
+
+  const handleSubmit = () => {
+    let currentScore = 0;
+    questions.forEach(q => {
+      if (answers[q.id] === q.answer) {
+        currentScore += 1;
+      }
+    });
+    setScore(currentScore);
+    setSubmitted(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleReset = () => {
+    setAnswers({});
+    setSubmitted(false);
+    setScore(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const renderFeedback = (q) => {
+    if (!submitted) return null;
+    const isCorrect = answers[q.id] === q.answer;
+    return (
+      <div className={`mt-3 p-3 rounded-lg flex items-start gap-2 text-sm ${isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+        {isCorrect ? <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" /> : <XCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />}
+        <div>
+          <p className="font-bold">{isCorrect ? '答對了！' : `答錯了。正確答案是：${q.answer}`}</p>
+          <p className="mt-1 opacity-90">解題步驟：{q.step}</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-blue-50 py-8 px-4 sm:px-6 font-sans text-gray-800">
+      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        
+        {/* Header */}
+        <div className="bg-blue-600 text-white p-6 text-center">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2 flex justify-center items-center gap-2">
+            <Award className="w-8 h-8 text-yellow-300" />
+            四年級數學：四則混合計算
+            <Award className="w-8 h-8 text-yellow-300" />
+          </h1>
+          <p className="text-blue-100 text-sm sm:text-base">請留意「先乘除，後加減，有括號先算括號」的原則哦！</p>
+        </div>
+
+        {/* Score Display */}
+        {submitted && (
+          <div className="bg-yellow-100 p-6 text-center border-b border-yellow-200">
+            <h2 className="text-2xl font-bold text-yellow-800">
+              你的分數：{score} / 10
+            </h2>
+            <p className="text-yellow-700 mt-2">
+              {score === 10 ? '太厲害了！全對！滿分！🎉' : 
+               score >= 7 ? '表現得很好哦！繼續保持！👍' : 
+               '沒關係，看看解答再試一次吧！💪'}
+            </p>
+          </div>
+        )}
+
+        <div className="p-6 sm:p-8 space-y-10">
+          
+          {/* Part 1: Calculations */}
+          <section>
+            <h2 className="text-xl font-bold border-b-2 border-blue-200 pb-2 mb-6 text-blue-800 flex items-center gap-2">
+              <span className="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center text-sm">一</span>
+              計算題（直接輸入答案）
+            </h2>
+            <div className="grid gap-6 sm:grid-cols-2">
+              {questions.filter(q => q.type === 'calc').map((q, index) => (
+                <div key={q.id} className="bg-gray-50 p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-bold text-gray-500 mr-2">{index + 1}.</span>
+                    <span className="text-lg font-medium tracking-wider flex-1">{q.text}</span>
+                  </div>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={answers[q.id] || ''}
+                    onChange={(e) => handleInputChange(q.id, e.target.value)}
+                    disabled={submitted}
+                    className={`w-full p-2 border-2 rounded-lg text-center text-lg font-bold transition-colors focus:outline-none focus:border-blue-500 ${
+                      submitted 
+                        ? (answers[q.id] === q.answer ? 'border-green-400 bg-green-50 text-green-700' : 'border-red-400 bg-red-50 text-red-700')
+                        : 'border-gray-200'
+                    }`}
+                    placeholder="輸入答案"
+                  />
+                  {renderFeedback(q)}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Part 2: Word Problems */}
+          <section>
+            <h2 className="text-xl font-bold border-b-2 border-blue-200 pb-2 mb-6 text-blue-800 flex items-center gap-2">
+              <span className="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center text-sm">二</span>
+              應用題（讀題後輸入最後答案）
+            </h2>
+            <div className="space-y-6">
+              {questions.filter(q => q.type === 'word').map((q, index) => (
+                <div key={q.id} className="bg-gray-50 p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="flex items-start mb-4">
+                    <span className="font-bold text-gray-500 mr-3 mt-1">{index + 6}.</span>
+                    <p className="text-lg leading-relaxed text-gray-700">{q.text}</p>
+                  </div>
+                  <div className="flex items-center gap-3 bg-white p-3 rounded-lg border border-gray-200 w-full sm:w-2/3 ml-auto">
+                    <label className="text-gray-500 font-medium whitespace-nowrap">答：</label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={answers[q.id] || ''}
+                      onChange={(e) => handleInputChange(q.id, e.target.value)}
+                      disabled={submitted}
+                      className={`flex-1 p-2 border-b-2 border-dashed bg-transparent text-center text-lg font-bold focus:outline-none focus:border-blue-500 ${
+                        submitted 
+                          ? (answers[q.id] === q.answer ? 'border-green-500 text-green-600' : 'border-red-500 text-red-600')
+                          : 'border-gray-400 text-blue-600'
+                      }`}
+                      placeholder="?"
+                    />
+                    <span className="text-gray-600 font-medium whitespace-nowrap">{q.unit}</span>
+                  </div>
+                  {renderFeedback(q)}
+                </div>
+              ))}
+            </div>
+          </section>
+
+        </div>
+
+        {/* Footer Actions */}
+        <div className="bg-gray-50 p-6 sm:p-8 border-t border-gray-200 flex flex-col sm:flex-row gap-4 justify-center items-center">
+          {!submitted ? (
+            <button
+              onClick={handleSubmit}
+              className="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-full shadow-lg transform transition hover:scale-105 active:scale-95 text-lg"
+            >
+              交卷看成績
+            </button>
+          ) : (
+            <button
+              onClick={handleReset}
+              className="w-full sm:w-auto px-8 py-3 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-full shadow-lg flex items-center justify-center gap-2 transform transition hover:scale-105 active:scale-95 text-lg"
+            >
+              <RotateCcw className="w-5 h-5" />
+              重新挑戰
+            </button>
+          )}
+        </div>
+
+      </div>
+    </div>
+  );
+}
